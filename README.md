@@ -111,7 +111,17 @@ Use one thread per container. There is no synchronization, classpath scanning, s
 
 Follow MonitoringService -> TemperatureService -> SensorGateway -> CommunicationTransport. The primary gateway needs reliability >=98, selecting Bacnet (99). The backup needs performance >=90 and latency <=20 ms, selecting Modbus (95 and 15 ms). The higher-priority generic simulator fails both profiles. Both adapters read synthetic AHU snapshots from the same simulated transport.
 
-Cycle one shows normal conditions. Cycle two exceeds the temperature and duct pressure limits. Cycle three shows low temperature, a clogged filter and fan failure. Both paths time out on cycle four, so the monitor reports communication failure and skips storage. Cycle five recovers. The console notifier and in-memory repository win by priority. Four valid samples remain in memory until exit. No equipment is controlled.
+| Cycle | Simulated event | Monitoring result |
+|---|---|---|
+| 1 | Normal supply at 20 C | Save the baseline |
+| 2 | BACnet times out and Modbus returns 30 C and 750 Pa | Save the backup sample and report high temperature and high duct pressure |
+| 3 | Supply falls to 12 C, filter pressure drop reaches 280 Pa and the exhaust fan stops | Save the sample and report low temperature, dirty filter and fan failure |
+| 4 | Both gateways time out | Report communication failure and skip storage |
+| 5 | BACnet recovers | Save the normal reading |
+
+The simulated alarm limits are a supply deviation greater than 5 C in either direction, duct pressure more than 100 Pa above target, filter differential above 200 Pa or either fan stopped. Both fans are expected to run during the demo. These are illustrative thresholds. All values, including valve positions, are simulated observations. The program sends no equipment commands and uses no network services.
+
+Both repositories and both notification services qualify. The container selects in-memory storage (priority 10 versus 0 for file storage) and console notifications (1 versus 0 for simulated email). Four samples remain in memory until exit.
 
 ## Order demonstration
 

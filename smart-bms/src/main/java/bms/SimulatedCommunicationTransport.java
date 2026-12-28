@@ -1,17 +1,21 @@
 package bms;
 
-import ioc.*;
+import ioc.Component;
+
 @Component
 public class SimulatedCommunicationTransport implements CommunicationTransport {
     public Reading fetch(String protocol, int cycle) {
-        if (cycle == 4) throw new IllegalStateException(protocol + " timeout");
-        int supply = switch (cycle) {
-            case 2 -> 30;
-            case 3 -> 12;
-            default -> 20;
+        // A primary-only timeout demonstrates failover before the shared outage.
+        if (cycle == 4 || (cycle == 2 && "BACnet".equals(protocol))) {
+            throw new CommunicationException(protocol + " timeout");
+        }
+
+        // Fixed snapshots make alarms reproducible. Valve positions are observed signals.
+        return switch (cycle) {
+            case 2 -> new Reading(cycle, 30, 26, 58, 750, 105, true, true, 20, 500, 0, 80);
+            case 3 -> new Reading(cycle, 12, 21, 49, 420, 280, true, false, 20, 500, 75, 0);
+            case 5 -> new Reading(cycle, 21, 23, 46, 505, 78, true, true, 20, 500, 0, 15);
+            default -> new Reading(cycle, 20, 23, 45, 490, 85, true, true, 20, 500, 0, 10);
         };
-        return new Reading(cycle, supply, 23, 45, cycle == 2 ? 750 : 490,
-                cycle == 3 ? 280 : 85, cycle != 3, true, 20, 500,
-                supply < 20 ? 75 : 0, supply > 20 ? 80 : 0);
     }
 }

@@ -6,21 +6,25 @@ public record HVACMonitoringService(TemperatureService temperature, AlarmService
                                     DataRepository repository, NotificationService notifications)
         implements MonitoringService {
     public void monitor(int cycle) {
-        System.out.println("AHU-01 | Cycle " + cycle);
         if (cycle == 1) {
+            System.out.println("SmartBMS | AHU-01 | Simulated monitoring");
             System.out.println("  Primary / backup: " + temperature.sources());
             System.out.println("  " + repository.getClass().getSimpleName() + " | "
                     + notifications.getClass().getSimpleName());
         }
+        System.out.println();
+        System.out.println("Cycle " + cycle);
         Reading reading;
         try {
             reading = temperature.sample(cycle);
-        } catch (IllegalStateException failure) {
+        } catch (CommunicationException failure) {
             notifications.send("Communication failure: " + failure.getMessage());
             return;
         }
-        System.out.println("  " + reading.display());
+        System.out.print(reading.display().indent(2));
         repository.save(reading);
-        alarms.evaluate(reading).forEach(notifications::send);
+        var active = alarms.evaluate(reading);
+        System.out.println("  Reading saved | " + (active.isEmpty() ? "Normal" : "Alarms " + active.size()));
+        active.forEach(notifications::send);
     }
 }
