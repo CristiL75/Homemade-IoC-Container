@@ -1,15 +1,15 @@
 # Assignment traceability
 
-| Requirement | Implementation | Verification | Guide |
+| Professor's requirement | Implementation | Representative tests or review | Documentation |
 |---|---|---|---|
-| 1. Component creation and composition | ComponentDescriptor, DependencyResolver | ContainerTest.constructor, invalidConstructor | README architecture and example |
-| 2. Configuration | Component, Inject, Quality, Requires, Scope, ComponentRegistry | ContainerTest.registration, invalidRegistration | README selection table |
-| 3. Client API | IoCContainer | ContainerTest.registration, MonitoringTest.gateways | README example |
-| 4. Implementation selection | ImplementationSelector | ContainerTest.priority, tie, missing | README selection steps |
-| 5. NFR handling | ImplementationSelector, ComponentDescriptor | ContainerTest.constraints, unsatisfied, MonitoringTest.gateways | README quality and demos |
-| 6. Transitive injection | DependencyResolver | ContainerTest.fiveLevels, cycle, singleton, transientScope | README lifecycles and diagnostics |
-| 7. Generic framework | SmartBmsApplication, OrderApplication | MonitoringTest.alarmsAndRecovery, OrderTest.checkout | README demonstrations |
-| 8. Component diagrams | Both application registration lists and constructor contracts | Compare registered providers and required interfaces with rendered diagrams during review | [SmartBMS](../diagrams/smart-bms.puml) and [Orders](../diagrams/order-system.puml) |
+| 1. Component creation and composition | `ComponentDescriptor`, `DependencyResolver` | `ContainerTest.constructor` | [Architecture](../README.md#framework-architecture), [constructors](../README.md#constructor-conventions) |
+| 2. Component configuration | `ComponentRegistry`, `Component`, `Inject`, `Quality`, `Requires`, `Scope` | `AnnotationTest.registrationRejectsInvalidOffersAndRequirements` | [Registration](../README.md#configuration-and-registration) |
+| 3. Client API | `IoCContainer` | `CoreApiTest.inheritedContractsShareOneProvider` | [Client example](../README.md#build-a-new-client) |
+| 4. Implementation selection | `ComponentRegistry`, `ImplementationSelector` | `ContainerTest.priority`, `ContainerTest.tie`, `ContainerTest.missing` | [Selection](../README.md#implementation-selection) |
+| 5. NFR handling | `ComponentDescriptor`, `ImplementationSelector` | `AnnotationTest.boundsAreInclusive`, `SelectionTest.eachConstraintAloneCanRejectAnOffer` | [Quality bounds](../README.md#non-functional-requirements) |
+| 6. Transitive injection and failure reporting | `DependencyResolver` | `ContainerTest.fiveLevels`, `ResolutionTest.nestedCycleIncludesTheRootAndRepeatedNode` | [Resolution](../README.md#transitive-injection), [errors](../README.md#error-handling), [scopes](../README.md#component-lifecycles) |
+| 7. Two independent applications | `SmartBmsApplication`, `OrderApplication` | `MonitoringTest.alarmsAndRecovery`, `OrderTest.bothProfilesShareInventoryAndStoreTheirOwnTotals` | [SmartBMS](../README.md#smartbms-demonstration), [orders](../README.md#order-management-system-demonstration) |
+| 8. UML component diagrams | `SmartBmsApplication`, `HVACMonitoringService`, `OrderApplication`, `DefaultOrderService` | `MonitoringTest.gateways` and `OrderTest.checkout` check wiring. Manually compare diagram connections with registrations and constructor parameters. | [Diagrams and rendering](../README.md#uml-component-diagrams) |
 
 ## JUnit 5 scenario coverage
 
