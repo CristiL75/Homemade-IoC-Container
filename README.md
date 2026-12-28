@@ -56,13 +56,13 @@ Register public concrete annotated classes explicitly before the first lookup. N
 
 ## Selection and quality
 
-All scores are integers and represent configuration assumptions. They are never measured by the framework.
+Both demos use illustrative configuration metadata for every @Quality score and @Requires threshold. None of these values come from real-world measurements. Registration rejects out-of-range values on the implementation or its selected constructor with InvalidComponentException.
 
 | Offered by @Quality | Constraint in @Requires | Valid range | Default offer and limit |
 |---|---|---|---|
-| reliability | minReliability | 0?100 | 0 |
-| security | minSecurity | 0?100 | 0 |
-| performance | minPerformance | 0?100 | 0 |
+| reliability | minReliability | 0-100 | 0 |
+| security | minSecurity | 0-100 | 0 |
+| performance | minPerformance | 0-100 | 0 |
 | latencyMs | maxLatencyMs | nonnegative milliseconds | Integer.MAX_VALUE |
 | cost | maxCost | nonnegative relative units | Integer.MAX_VALUE |
 
@@ -81,13 +81,13 @@ Use one thread per container. There is no synchronization, classpath scanning, s
 
 ## SmartBMS demonstration
 
-Follow MonitoringService ? TemperatureService ? SensorGateway ? CommunicationTransport. The primary gateway needs reliability ?98, selecting Bacnet (99). The backup needs performance ?90 and latency ?20 ms, selecting Modbus (95 and 15 ms). The higher-priority generic simulator fails both profiles. Both adapters read synthetic AHU snapshots from the same simulated transport.
+Follow MonitoringService -> TemperatureService -> SensorGateway -> CommunicationTransport. The primary gateway needs reliability >=98, selecting Bacnet (99). The backup needs performance >=90 and latency <=20 ms, selecting Modbus (95 and 15 ms). The higher-priority generic simulator fails both profiles. Both adapters read synthetic AHU snapshots from the same simulated transport.
 
 Cycle one shows normal conditions. Cycle two exceeds the temperature and duct pressure limits. Cycle three shows low temperature, a clogged filter and fan failure. Both paths time out on cycle four, so the monitor reports communication failure and skips storage. Cycle five recovers. The console notifier and in-memory repository win by priority. Four valid samples remain in memory until exit. No equipment is controlled.
 
 ## Order demonstration
 
-The inventory starts with five notebooks at 450 cents each. Checkout reserves two, simulates a 900-cent payment, stores the order and prints a simulated email. A second request for four exceeds remaining stock and stops before payment. Security ?95, performance ?85 and cost ?5 admit card payment. Bank transfer has higher priority but performance 65 excludes it. Lowering the performance bound to 65 would select bank transfer.
+The inventory starts with five notebooks at 450 cents each. Checkout reserves two, simulates a 900-cent payment, stores the order and prints a simulated email. A second request for four exceeds remaining stock and stops before payment. Security >=95, performance >=85 and cost <=5 admit card payment. Bank transfer has higher priority but performance 65 excludes it. Lowering the performance bound to 65 would select bank transfer.
 
 Both applications provide optional file repositories. Increasing their priority above 10 enables append-only Reading.log or Order.log in the working directory. The demos have no durable inventory, rollback or real external services.
 

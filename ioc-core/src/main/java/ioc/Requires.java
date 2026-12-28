@@ -2,6 +2,12 @@ package ioc;
 
 import java.lang.annotation.*;
 
+/**
+ * Sets inclusive constraints on a single constructor parameter. Minimum scores
+ * range from 0 to 100 and default to zero. Maximum latency in milliseconds and
+ * relative cost must be nonnegative and default to Integer.MAX_VALUE.
+ */
+@Documented
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.PARAMETER)
 public @interface Requires {

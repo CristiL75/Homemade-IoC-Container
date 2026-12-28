@@ -2,6 +2,12 @@ package ioc;
 
 import java.lang.annotation.*;
 
+/**
+ * Declares provider scores. Reliability, security and performance range from 0 to 100
+ * and default to zero. Latency in milliseconds and relative cost must be nonnegative
+ * and default to Integer.MAX_VALUE when unknown.
+ */
+@Documented
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.TYPE)
 public @interface Quality {
