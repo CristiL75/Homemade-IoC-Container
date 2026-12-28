@@ -125,7 +125,16 @@ Both repositories and both notification services qualify. The container selects 
 
 ## Order demonstration
 
-The inventory starts with five notebooks at 450 cents each. Checkout reserves two, simulates a 900-cent payment, stores the order and prints a simulated email. A second request for four exceeds remaining stock and stops before payment. Security >=95, performance >=85 and cost <=5 admit card payment. Bank transfer has higher priority but performance 65 excludes it. Lowering the performance bound to 65 would select bank transfer.
+The application requests `OrderService` from the same container as SmartBMS uses, in a separate process. The container selects two payment providers independently for the constructor of `DefaultOrderService`. The client chooses a checkout profile through the interface. It never names a provider during checkout.
+
+| Profile | Min security | Min performance | Max cost | Selected provider |
+|---|---:|---:|---:|---|
+| Standard | 95 | 85 | 5 | SimulatedCardPaymentService |
+| Economy | 99 | 60 | 1 | SimulatedBankTransferService |
+
+The illustrative card scores are 98 for security, 95 for performance and 4 for cost. Bank transfer scores 99, 65 and 1 respectively. Bank transfer has higher priority but falls below the standard performance minimum. Card payment exceeds the economy cost limit and falls below its security minimum.
+
+Five notebooks are available at 450 cents each. Standard checkout reserves two and charges a simulated 900 cents. Economy checkout reserves one and charges a simulated 450 cents. Each checkout stores the order in memory before printing a simulated email. The final request for four exceeds the two remaining units and stops before payment, storage or notification.
 
 Both applications provide optional file repositories. Increasing their priority above 10 enables append-only Reading.log or Order.log in the working directory. The demos have no durable inventory, rollback or real external services.
 
