@@ -1,0 +1,28 @@
+@startuml
+!pragma layout smetana
+skinparam componentStyle uml2
+skinparam shadowing false
+skinparam componentBackgroundColor #E1F2F1
+skinparam ArrowColor #285274
+title Order management | Checkout
+interface OrderService
+[OrderApplication] ..> [IoCContainer] : register / resolve
+[OrderApplication] ..> OrderService : use
+[IoCContainer] ..> OrderService : supply
+interface OrderRepository
+OrderRepository -- [InMemoryOrderRepository]
+OrderRepository -- [FileOrderRepository]
+[DefaultOrderService] ..> OrderRepository
+interface NotificationService
+NotificationService -- [ConsoleNotificationService]
+NotificationService -- [SimulatedEmailNotificationService]
+[DefaultOrderService] ..> NotificationService
+OrderService -- [DefaultOrderService]
+interface InventoryService
+InventoryService -- [DefaultInventoryService]
+[DefaultOrderService] ..> InventoryService
+interface PaymentService
+PaymentService -- [SimulatedBankTransferService]
+PaymentService -- [SimulatedCardPaymentService]
+[DefaultOrderService] ..> PaymentService
+@enduml

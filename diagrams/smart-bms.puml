@@ -1,0 +1,37 @@
+@startuml
+!pragma layout smetana
+skinparam componentStyle uml2
+skinparam shadowing false
+skinparam componentBackgroundColor #E1F2F1
+skinparam ArrowColor #285274
+title SmartBMS | AHU monitoring
+interface MonitoringService
+[SmartBmsApplication] ..> [IoCContainer] : register / resolve
+[SmartBmsApplication] ..> MonitoringService : use
+[IoCContainer] ..> MonitoringService : supply
+interface DataRepository
+DataRepository -- [InMemoryDataRepository]
+DataRepository -- [FileDataRepository]
+[HVACMonitoringService] ..> DataRepository
+interface NotificationService
+NotificationService -- [ConsoleNotificationService]
+NotificationService -- [SimulatedEmailNotificationService]
+[HVACMonitoringService] ..> NotificationService
+MonitoringService -- [HVACMonitoringService]
+interface TemperatureService
+TemperatureService -- [DefaultTemperatureService]
+[HVACMonitoringService] ..> TemperatureService
+interface SensorGateway
+SensorGateway -- [BacnetSensorGateway]
+SensorGateway -- [ModbusSensorGateway]
+SensorGateway -- [SimulatedSensorGateway]
+[DefaultTemperatureService] ..> SensorGateway : primary / backup
+interface CommunicationTransport
+CommunicationTransport -- [SimulatedCommunicationTransport]
+[BacnetSensorGateway] ..> CommunicationTransport
+[ModbusSensorGateway] ..> CommunicationTransport
+[SimulatedSensorGateway] ..> CommunicationTransport
+interface AlarmService
+AlarmService -- [HVACAlarmService]
+[HVACMonitoringService] ..> AlarmService
+@enduml

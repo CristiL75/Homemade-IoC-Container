@@ -1,0 +1,10 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <parent><groupId>edu.cbse</groupId><artifactId>homemade-ioc</artifactId><version>1.0</version></parent>
+  <artifactId>smart-bms</artifactId>
+  <dependencies>
+    <dependency>
+      <groupId>edu.cbse</groupId><artifactId>ioc-core</artifactId><version>1.0</version>
+    </dependency>
+  </dependencies>
+</project>
