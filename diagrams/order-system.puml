@@ -4,11 +4,20 @@ skinparam componentStyle uml2
 skinparam shadowing false
 skinparam componentBackgroundColor #E1F2F1
 skinparam ArrowColor #285274
+skinparam componentBorderColor #32736E
+skinparam defaultFontColor #17324D
+skinparam dpi 145
+skinparam nodesep 30
+skinparam ranksep 45
 title Order management | Checkout
+component [OrderApplication] #E1EAFB
+component [IoCContainer] #E1EAFB
+component [FileOrderRepository] #FCE8C9
+component [ConsoleNotificationService] #FCE8C9
 interface OrderService
-[OrderApplication] ..> [IoCContainer] : register / resolve
-[OrderApplication] ..> OrderService : use
-[IoCContainer] ..> OrderService : supply
+[OrderApplication] ..> [IoCContainer] : register and request
+[OrderApplication] ..> OrderService : invoke
+[IoCContainer] ..> OrderService : resolve
 interface OrderRepository
 OrderRepository -- [InMemoryOrderRepository]
 OrderRepository -- [FileOrderRepository]
@@ -25,4 +34,8 @@ interface PaymentService
 PaymentService -- [SimulatedBankTransferService]
 PaymentService -- [SimulatedCardPaymentService]
 [DefaultOrderService] ..> PaymentService : standard / economy
+legend bottom center
+  <back:#E1EAFB> Bootstrap and container </back>   <back:#E1F2F1> Injected provider </back>   <back:#FCE8C9> Registered alternative </back>
+  Solid links show provided interfaces. Dashed arrows show dependencies.
+endlegend
 @enduml

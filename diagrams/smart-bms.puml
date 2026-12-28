@@ -4,11 +4,21 @@ skinparam componentStyle uml2
 skinparam shadowing false
 skinparam componentBackgroundColor #E1F2F1
 skinparam ArrowColor #285274
+skinparam componentBorderColor #32736E
+skinparam defaultFontColor #17324D
+skinparam dpi 145
+skinparam nodesep 30
+skinparam ranksep 45
 title SmartBMS | AHU monitoring
+component [SmartBmsApplication] #E1EAFB
+component [IoCContainer] #E1EAFB
+component [FileDataRepository] #FCE8C9
+component [SimulatedEmailNotificationService] #FCE8C9
+component [SimulatedSensorGateway] #FCE8C9
 interface MonitoringService
-[SmartBmsApplication] ..> [IoCContainer] : register / resolve
-[SmartBmsApplication] ..> MonitoringService : use
-[IoCContainer] ..> MonitoringService : supply
+[SmartBmsApplication] ..> [IoCContainer] : register and request
+[SmartBmsApplication] ..> MonitoringService : invoke
+[IoCContainer] ..> MonitoringService : resolve
 interface DataRepository
 DataRepository -- [InMemoryDataRepository]
 DataRepository -- [FileDataRepository]
@@ -34,4 +44,8 @@ CommunicationTransport -- [SimulatedCommunicationTransport]
 interface AlarmService
 AlarmService -- [HVACAlarmService]
 [HVACMonitoringService] ..> AlarmService
+legend bottom center
+  <back:#E1EAFB> Bootstrap and container </back>   <back:#E1F2F1> Injected provider </back>   <back:#FCE8C9> Registered alternative </back>
+  Solid links show provided interfaces. Dashed arrows show dependencies.
+endlegend
 @enduml

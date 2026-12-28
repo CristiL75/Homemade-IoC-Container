@@ -140,7 +140,7 @@ Both applications provide optional file repositories. Increasing their priority 
 
 ## UML component diagrams
 
-Dashed arrows point to required interfaces. Solid lines connect providers to their interfaces. The entry point registers components and requests the root contract.
+Dashed arrows point to required interfaces. Solid lines connect providers to their interfaces. The entry point registers components and requests the root contract. Blue marks the entry point and container, green marks providers injected by the demo configuration, and amber marks registered alternatives. The primary and backup gateways are both injected, as are the standard and economy payment providers.
 
 ![SmartBMS](diagrams/smart-bms.svg)
 
