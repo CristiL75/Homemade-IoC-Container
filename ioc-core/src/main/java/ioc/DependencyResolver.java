@@ -13,7 +13,11 @@ final class DependencyResolver {
         this.registry = registry;
     }
 
-    Object resolve(Class<?> contract, Requires requirements, Deque<Class<?>> path) {
+    <T> T resolve(Class<T> contract) {
+        return contract.cast(resolve(contract, null, new ArrayDeque<>()));
+    }
+
+    private Object resolve(Class<?> contract, Requires requirements, Deque<Class<?>> path) {
         var component = selector.select(contract, registry.candidates(contract), requirements);
         Class<?> type = component.type();
         if (singletons.containsKey(type)) return singletons.get(type);
@@ -23,8 +27,8 @@ final class DependencyResolver {
         }
         path.addLast(type);
         try {
-            Object[] arguments = Arrays.stream(component.constructor().getParameters())
-                    .map(p -> resolve(p.getType(), p.getAnnotation(Requires.class), path))
+            Object[] arguments = component.dependencies().stream()
+                    .map(dependency -> resolve(dependency.contract(), dependency.requirements(), path))
                     .toArray();
             Object instance = component.constructor().newInstance(arguments);
             if (component.config().scope() == Scope.SINGLETON) singletons.put(type, instance);

@@ -1,10 +1,23 @@
 package ioc;
 
 import java.lang.reflect.*;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 @Quality
-record ComponentDescriptor(Class<?> type, Constructor<?> constructor, Component config, Quality quality) {
+record ComponentDescriptor(Class<?> type, Constructor<?> constructor, Component config,
+                           Quality quality, List<Dependency> dependencies) {
+    record Dependency(Class<?> contract, Requires requirements) {}
+
+    ComponentDescriptor {
+        dependencies = List.copyOf(dependencies);
+    }
+
+    boolean provides(Class<?> contract) {
+        return contract.isAssignableFrom(type);
+    }
+
     static ComponentDescriptor inspect(Class<?> type) {
         Component config = type.getAnnotation(Component.class);
         if (config == null || Modifier.isAbstract(type.getModifiers()) || !Modifier.isPublic(type.getModifiers())
@@ -23,12 +36,14 @@ record ComponentDescriptor(Class<?> type, Constructor<?> constructor, Component 
         Quality q = type.getAnnotation(Quality.class);
         if (q == null) q = ComponentDescriptor.class.getAnnotation(Quality.class);
         validate(type, q.reliability(), q.security(), q.performance(), q.latencyMs(), q.cost());
+        var dependencies = new ArrayList<Dependency>();
         for (Parameter parameter : constructor.getParameters()) {
             Requires r = parameter.getAnnotation(Requires.class);
             if (r != null) validate(type, r.minReliability(), r.minSecurity(), r.minPerformance(),
                     r.maxLatencyMs(), r.maxCost());
+            dependencies.add(new Dependency(parameter.getType(), r));
         }
-        return new ComponentDescriptor(type, constructor, config, q);
+        return new ComponentDescriptor(type, constructor, config, q, dependencies);
     }
 
     private static void validate(Class<?> type, int reliability, int security, int performance,

@@ -13,6 +13,6 @@ final class ComponentRegistry {
     }
 
     List<ComponentDescriptor> candidates(Class<?> contract) {
-        return components.values().stream().filter(c -> contract.isAssignableFrom(c.type())).toList();
+        return components.values().stream().filter(c -> c.provides(contract)).toList();
     }
 }

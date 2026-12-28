@@ -22,7 +22,7 @@ On Linux or macOS replace each classpath semicolon with a colon. Maven needs acc
 
 Inversion of control moves object creation from the consumer into the framework. Constructor injection is how the framework supplies collaborators. Only the application entry point needs to know which classes are available.
 
-`IoCContainer` exposes registration and lookup. `ComponentRegistry` stores one `ComponentDescriptor` per class. During registration the descriptor validates annotations and selects a constructor using reflection. At lookup the registry uses Java assignability to find providers, including inherited interfaces and superclasses. `ImplementationSelector` ranks eligible providers. `DependencyResolver` walks constructor parameters, creates dependencies first and invokes the constructor with those objects.
+`IoCContainer` exposes registration and lookup. `ComponentRegistry` stores one `ComponentDescriptor` per class. During registration the descriptor validates annotations and selects a constructor using reflection. It records each parameter type and its optional @Requires annotation in declaration order. The resolver reuses this immutable list on every lookup. At lookup the registry uses Java assignability to find providers, including inherited interfaces and superclasses. `ImplementationSelector` ranks eligible providers. `DependencyResolver` walks constructor parameters, creates dependencies first and invokes the constructor with those objects.
 
 ## Add an application
 
