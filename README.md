@@ -86,9 +86,24 @@ An ambiguity report names the tied leaders and their priority. An unsatisfied re
 
 ## Lifecycles, diagnostics and limits
 
-The default SINGLETON scope caches each successfully constructed implementation once per container across contracts. TRANSIENT creates a fresh instance per resolution. A singleton retains any transient it received at construction. The first lookup freezes registration even when it fails. Create another container to change configuration.
+The default SINGLETON scope caches each successfully constructed implementation once per container across contracts. TRANSIENT creates a fresh instance per resolution. A singleton retains any transient it received at construction. The first lookup with a non-null type freezes registration even when resolution fails. Create another container to change configuration.
 
-The active path tracks implementation classes. Revisiting one raises `CircularDependencyException` with the full chain. Completed branches leave the path, allowing shared dependencies. There is no configured depth limit beyond the JVM stack. Invalid scores, constructors, duplicate registrations and late registrations raise `InvalidComponentException`. Constructor failures raise `ComponentInstantiationException` with the underlying cause.
+### Recursive injection and errors
+
+A lookup resolves constructor parameters in declaration order, then invokes the constructor with the resulting objects. For example, SmartBMS resolves MonitoringService -> TemperatureService -> SensorGateway -> CommunicationTransport. A transport is created before the gateway that needs it. Application code only registers classes and requests the root interface.
+
+Each lookup tracks an ordered set of active implementation classes. A repeated class on the current path closes a cycle. The message includes the root, the entire path and the repeated class, for example `Root -> Branch -> Loop -> Branch`. Each branch leaves the path on success or failure, so sibling branches can share a dependency. Recursion has no configured depth limit. Very deep graphs can exhaust the JVM stack.
+
+| Exception | When it occurs |
+|---|---|
+| `InvalidComponentException` | Invalid registration, inaccessible or ambiguous injection constructor, invalid quality metadata, late registration or null lookup type |
+| `MissingDependencyException` | No registered class provides the requested type |
+| `UnsatisfiedRequirementsException` | Compatible providers exist but all fail at least one bound |
+| `AmbiguousComponentException` | Several eligible providers share the highest priority |
+| `CircularDependencyException` | Resolution revisits an active implementation in either scope |
+| `ComponentInstantiationException` | Reflection, class initialization or constructor invocation fails. Inspect `getCause()` for the underlying failure. |
+
+Selection errors end the path at the unresolved contract. Construction errors end it at the selected implementation. Registration validates local metadata immediately. Graph errors surface when a lookup reaches the affected dependency. Failed instances never enter the singleton cache. Successfully created dependencies remain cached even if a parent fails.
 
 Use one thread per container. There is no synchronization, classpath scanning, setter injection, generic type matching, scalar configuration binding or disposal callback. Compared with Spring or Guice, the project focuses on explicit registration and constructor injection with a small fixed quality policy. It omits proxy interception and advanced binding mechanisms.
 

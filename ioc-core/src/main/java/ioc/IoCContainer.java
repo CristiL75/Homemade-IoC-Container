@@ -14,6 +14,7 @@ public final class IoCContainer {
 
     /** Resolve an interface or class and all of its constructor dependencies. */
     public <T> T getComponent(Class<T> contract) {
+        if (contract == null) throw new InvalidComponentException("Requested type cannot be null");
         started = true;
         return resolver.resolve(contract);
     }

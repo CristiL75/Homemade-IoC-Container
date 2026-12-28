@@ -2,10 +2,12 @@ package ioc;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Supplier;
 
 final class ImplementationSelector {
-    ComponentDescriptor select(Class<?> contract, List<ComponentDescriptor> candidates, Requires requirements) {
-        if (candidates.isEmpty()) throw new MissingDependencyException("No provider for " + contract);
+    ComponentDescriptor select(Class<?> contract, List<ComponentDescriptor> candidates,
+                               Requires requirements, Supplier<String> location) {
+        if (candidates.isEmpty()) throw new MissingDependencyException("No provider for " + contract + " along " + location.get());
         List<ComponentDescriptor> winners = new ArrayList<>();
         int best = Integer.MIN_VALUE;
         for (var candidate : candidates) {
@@ -21,12 +23,12 @@ final class ImplementationSelector {
 
         if (winners.isEmpty()) {
             throw new UnsatisfiedRequirementsException("No provider for " + contract.getName()
-                    + " meets " + requirements + ". Registered offers " + candidates.stream()
+                    + " along " + location.get() + " meets " + requirements + ". Registered offers " + candidates.stream()
                     .map(c -> c.type().getName() + " " + c.quality()).toList());
         }
         // A later eligible provider can outrank an earlier tie.
         if (winners.size() > 1) {
-            throw new AmbiguousComponentException("Tied for " + contract + " at priority " + best
+            throw new AmbiguousComponentException("Tied for " + contract + " along " + location.get() + " at priority " + best
                     + ": " + winners.stream().map(c -> c.type().getName()).toList());
         }
         return winners.getFirst();

@@ -14,30 +14,36 @@ final class DependencyResolver {
     }
 
     <T> T resolve(Class<T> contract) {
-        return contract.cast(resolve(contract, null, new ArrayDeque<>()));
+        return contract.cast(resolve(contract, null, new LinkedHashSet<>()));
     }
 
-    private Object resolve(Class<?> contract, Requires requirements, Deque<Class<?>> path) {
-        var component = selector.select(contract, registry.candidates(contract), requirements);
+    private Object resolve(Class<?> contract, Requires requirements, LinkedHashSet<Class<?>> path) {
+        var component = selector.select(contract, registry.candidates(contract), requirements,
+                () -> path.isEmpty() ? contract.getSimpleName() : chain(path) + " -> " + contract.getSimpleName());
         Class<?> type = component.type();
         if (singletons.containsKey(type)) return singletons.get(type);
-        if (path.contains(type)) {
-            String chain = path.stream().map(Class::getSimpleName).collect(Collectors.joining(" -> "));
-            throw new CircularDependencyException(chain + " -> " + type.getSimpleName());
+        if (!path.add(type)) {
+            throw new CircularDependencyException(chain(path) + " -> " + type.getSimpleName());
         }
-        path.addLast(type);
         try {
-            Object[] arguments = component.dependencies().stream()
-                    .map(dependency -> resolve(dependency.contract(), dependency.requirements(), path))
-                    .toArray();
+            var dependencies = component.dependencies();
+            Object[] arguments = new Object[dependencies.size()];
+            for (int i = 0; i < arguments.length; i++) {
+                var dependency = dependencies.get(i);
+                arguments[i] = resolve(dependency.contract(), dependency.requirements(), path);
+            }
             Object instance = component.constructor().newInstance(arguments);
             if (component.config().scope() == Scope.SINGLETON) singletons.put(type, instance);
             return instance;
-        } catch (ReflectiveOperationException e) {
-            throw new ComponentInstantiationException("Cannot construct " + type,
+        } catch (ReflectiveOperationException | ExceptionInInitializerError e) {
+            throw new ComponentInstantiationException("Cannot construct " + type.getName() + " along " + chain(path),
                     e instanceof InvocationTargetException ? e.getCause() : e);
         } finally {
-            path.removeLast();
+            path.remove(type);
         }
+    }
+
+    private String chain(Set<Class<?>> path) {
+        return path.stream().map(Class::getSimpleName).collect(Collectors.joining(" -> "));
     }
 }
