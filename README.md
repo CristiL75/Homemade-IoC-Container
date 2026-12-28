@@ -71,6 +71,19 @@ Both demos use illustrative configuration metadata for every @Quality score and 
 3. Select the greatest signed integer priority, default 0. Only a tie at the highest eligible priority raises `AmbiguousComponentException`. There is no secondary score or registration-order tie breaker.
 4. Resolve the winner recursively. A broken dependency in the winner propagates its error without retrying lower-ranked candidates.
 
+### Independent constructor requirements
+
+The application requests `container.getComponent(MonitoringService.class)`. During recursive construction the container evaluates each parameter separately, including repeated uses of the same interface. For example, the SmartBMS temperature service declares these parameters.
+
+```java
+@Requires(minReliability = 98) SensorGateway primary,
+@Requires(maxLatencyMs = 20, minPerformance = 90) SensorGateway backup
+```
+
+A provider that fails even one bound is excluded regardless of priority. A score exactly on a bound qualifies. An unannotated provider can satisfy unrestricted parameters, but fails any positive minimum or maximum below Integer.MAX_VALUE for latency or cost. Negative priorities are valid, including Integer.MIN_VALUE. A tie among lower-ranked or excluded candidates has no effect. If a single implementation satisfies both parameters and wins both rankings, its scope determines whether the objects are shared. Selection always precedes the singleton cache lookup.
+
+An ambiguity report names the tied leaders and their priority. An unsatisfied request reports the requested bounds and every compatible provider's offered quality. See `SelectionTest` for executable examples.
+
 ## Lifecycles, diagnostics and limits
 
 The default SINGLETON scope caches each successfully constructed implementation once per container across contracts. TRANSIENT creates a fresh instance per resolution. A singleton retains any transient it received at construction. The first lookup freezes registration even when it fails. Create another container to change configuration.
